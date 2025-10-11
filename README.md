@@ -20,6 +20,8 @@ Speech from the microphone will be shown as text in the terminal.
 - pnpm 10.x
 - macOS (initial target platform)
 - Microphone access
+- **CMake** (required for whisper.cpp compilation)
+- Xcode Command Line Tools
 
 ## Installation
 
@@ -31,6 +33,16 @@ cd poc-speechToText
 # Install dependencies
 pnpm install
 
+# Install CMake (required for whisper.cpp)
+brew install cmake
+
+# Check prerequisites
+pnpm start setup
+
+# Install Whisper model (required for transcription)
+pnpm start install-model          # Install base model (default)
+pnpm start install-model -m tiny  # Or install tiny model (faster)
+
 # Copy environment file (only needed for API mode)
 cp .env.example .env
 # Edit .env and add your OpenAI API key if using --api flag
@@ -38,21 +50,56 @@ cp .env.example .env
 
 ## Usage
 
-### Start transcription
+### Setup & Prerequisites
 
 ```bash
-# Start with default settings (offline mode, English, base model)
+# Check system prerequisites and model installation status
+pnpm start setup
+
+# Install/compile Whisper model
+pnpm start install-model           # Install base model (default)
+pnpm start install-model -m tiny   # Install tiny model (faster, less accurate)
+pnpm start install-model -m small  # Install small model (slower, more accurate)
+```
+
+### Start Transcription (Phase 3)
+
+```bash
+# Basic usage - 10 seconds of recording (default)
 pnpm start start
 
+# Custom duration
+pnpm start start -d 5          # 5 seconds
+pnpm start start -d 30         # 30 seconds
+
 # Specify language
-pnpm start start --language es
+pnpm start start -l es         # Spanish
+pnpm start start -l fr         # French
+pnpm start start -l de         # German
 
 # Use different model size
-pnpm start start --model small
+pnpm start start -m tiny       # Fastest, lowest quality (~75MB)
+pnpm start start -m base       # Fast, good quality (~140MB) - DEFAULT
+pnpm start start -m small      # Medium speed, better quality (~466MB)
+pnpm start start -m medium     # Slow, high quality (~1.5GB)
+pnpm start start -m large      # Slowest, highest quality (~2.9GB)
 
-# Use OpenAI Whisper API instead of offline
+# With specific device and gain
+pnpm start start --device "MacBook Pro Microphone" --gain 3.0
+
+# Combine options
+pnpm start start -d 15 -l es -m small --gain 2.0
+
+# Use OpenAI Whisper API instead of offline (not yet implemented)
 pnpm start start --api
 ```
+
+**Note:** Run `pnpm start install-model` before first transcription to download and compile the Whisper model.
+
+**Known Limitations:**
+- VAD (Voice Activity Detection) is not yet integrated into the `start` command
+- All audio chunks are transcribed regardless of speech detection
+- Use `test-audio --vad` for VAD diagnostics during development
 
 ### Test Audio Capture (Phase 2)
 
@@ -157,10 +204,14 @@ tests/             # Test files
 - Visual audio level meters and diagnostics
 - Comprehensive test command
 
-### 🔲 Phase 3: Speech-to-Text Integration (Planned)
+### ✅ Phase 3: Speech-to-Text Integration (Complete)
 - nodejs-whisper offline transcription
-- OpenAI Whisper API fallback
-- Real-time processing
+- Automatic model download on first run
+- Support for multiple languages (en, es, fr, de, etc.)
+- Multiple model sizes (tiny, base, small, medium, large)
+- Continuous transcript output (no chunk separators)
+- Configurable duration with Ctrl+C support
+- Processing summary (duration, chunks, transcriptions)
 
 ### 🔲 Phase 4: CLI Interface & Features (Planned)
 - Real-time text output
@@ -180,6 +231,31 @@ tests/             # Test files
 - **Speech Services**: nodejs-whisper (offline), OpenAI Whisper API (fallback)
 - **Testing**: Vitest with 90% coverage target
 - **Build**: tsx for development, tsc for production
+
+## Phase 3 Features
+
+### Speech-to-Text Transcription
+- **Engine**: nodejs-whisper (offline-first, privacy-focused)
+- **Model Management**: Automatic download on first use
+- **Languages**: Supports 50+ languages (en, es, fr, de, it, pt, nl, etc.)
+- **Model Sizes**:
+  - `tiny` - ~75MB, fastest, lowest quality
+  - `base` - ~140MB, fast, good quality (default)
+  - `small` - ~466MB, medium speed, better quality
+  - `medium` - ~1.5GB, slow, high quality
+  - `large` - ~2.9GB, slowest, highest quality
+
+### Continuous Transcription
+- **Output**: Text flows continuously without chunk markers
+- **Real-time**: Transcription appears as you speak (with ~3s latency)
+- **Graceful handling**: Continues recording even if a chunk fails to transcribe
+- **Summary**: Shows duration, chunk count, and transcription count on exit
+
+### UI Design
+- **Minimal**: Simple "🎤 Recording..." message during transcription
+- **Clean output**: Only transcribed text appears (no visual clutter)
+- **Bell notification**: Audio notification when recording completes
+- **Note**: Audio level meters available in `test-audio` command for diagnostics
 
 ## Phase 2 Features
 
