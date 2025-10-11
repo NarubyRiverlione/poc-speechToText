@@ -62,6 +62,28 @@
 - **Testing**: Vitest for unit and integration tests
 - **Build**: tsx for development, tsc for production builds
 
+## Architecture Overview
+
+### Real-time Chunked Processing Flow
+
+```
+[Microphone] → [Buffer] → [3s Chunk] → [Whisper] → [Console Output]
+                  ↓           ↓
+            Continuous    Sequential
+            Recording     Processing
+```
+
+**Key Principles:**
+- **Continuous Recording**: Microphone captures audio non-stop (Phase 2)
+- **In-Memory Buffering**: Audio buffered in memory, never saved to disk
+- **Chunk Creation**: Every 3 seconds, create a chunk with 1-second overlap
+- **Sequential Processing**: Each chunk sent to Whisper for transcription (Phase 3)
+- **Immediate Display**: Transcribed text appears in console as soon as processed
+- **Discard After Processing**: Chunks are discarded after transcription (memory-efficient)
+
+**Why Not True Streaming:**
+Whisper (both offline and API) requires complete audio segments to transcribe. It cannot process audio token-by-token like some real-time STT models. Chunked processing provides the best balance between latency and accuracy.
+
 ## Speech-to-Text Strategy
 
 ### Primary: Offline nodejs-whisper

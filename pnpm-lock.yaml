@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@picovoice/pvrecorder-node':
+        specifier: ^1.2.8
+        version: 1.2.8
       commander:
         specifier: ^14.0.1
         version: 14.0.1
@@ -321,6 +324,10 @@ packages:
   '@nodelib/fs.walk@1.2.8':
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
+
+  '@picovoice/pvrecorder-node@1.2.8':
+    resolution: {integrity: sha512-dbLJlplQQNRkM2ja/hP4sRADGDILuJ54dEf8cU5eULeNrddxXvOtE8IiJ5F2VhhbXmIv3Qmn79DqhttCOxjH8Q==}
+    engines: {node: '>=18.0.0'}
 
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
@@ -1446,6 +1453,8 @@ snapshots:
     dependencies:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.19.1
+
+  '@picovoice/pvrecorder-node@1.2.8': {}
 
   '@pkgjs/parseargs@0.11.0':
     optional: true

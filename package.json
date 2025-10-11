@@ -44,6 +44,7 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
+    "@picovoice/pvrecorder-node": "^1.2.8",
     "commander": "^14.0.1",
     "dotenv": "^17.2.3"
   }
