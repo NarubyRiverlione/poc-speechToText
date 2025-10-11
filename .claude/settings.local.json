@@ -9,7 +9,8 @@
       "Bash(pnpm test:*)",
       "Bash(tree:*)",
       "WebFetch(domain:typescript-eslint.io)",
-      "WebFetch(domain:eslint.org)"
+      "WebFetch(domain:eslint.org)",
+      "Bash(defaults read:*)"
     ],
     "deny": [],
     "ask": []

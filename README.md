@@ -4,6 +4,8 @@ A real-time speech-to-text console application built with Node.js and TypeScript
 
 Speech from the microphone will be shown as text in the terminal.
 
+> **For detailed implementation plan and requirements**, see [ProdReq.md](ProdReq.md)
+
 ## Features
 
 - Real-time microphone audio capture
