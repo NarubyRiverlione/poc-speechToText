@@ -54,14 +54,41 @@ pnpm start start --model small
 pnpm start start --api
 ```
 
+### Test Audio Capture (Phase 2)
+
+```bash
+# List available microphone devices
+pnpm start test-audio --list-devices
+
+# Test with default settings (10 seconds)
+pnpm start test-audio
+
+# Test with specific device and gain
+pnpm start test-audio --device 2 --gain 3.0 -d 5
+
+# Save device and gain settings for future use
+pnpm start test-audio --device "HD Pro Webcam C920" --save-device --gain 3.0 --save-gain
+
+# Test with Voice Activity Detection enabled
+pnpm start test-audio --vad -d 10
+```
+
 ### Configuration
 
 ```bash
 # Show current configuration
 pnpm start config --show
 
+# Show config file path
+pnpm start config --path
+
 # Set configuration values
-pnpm start config --set language=es
+pnpm start config --set audio.gain=2.5
+pnpm start config --set vad.enabled=true
+pnpm start config --set vad.energyThreshold=0.01
+
+# Reset to defaults
+pnpm start config --reset
 ```
 
 ## Development
@@ -117,13 +144,18 @@ tests/             # Test files
 ### ✅ Phase 1: Project Setup & Foundation (Complete)
 - TypeScript/Node.js console application
 - Project structure with ESLint, Prettier, Vitest
-- CLI argument parsing
+- CLI argument parsing with Commander.js
 - Development environment with build scripts
+- Configuration management system
 
-### 🔲 Phase 2: Microphone Audio Capture (Planned)
-- Real-time microphone recording
-- Audio stream processing
-- Device selection and configuration
+### ✅ Phase 2: Microphone Audio Capture (Complete)
+- Real-time microphone recording with @picovoice/pvrecorder-node
+- Audio stream processing with chunked buffering (3s chunks, 1s overlap)
+- Device selection and configuration (with persistent save)
+- Software gain control (0.1-10.0x multiplier)
+- Voice Activity Detection (VAD)
+- Visual audio level meters and diagnostics
+- Comprehensive test command
 
 ### 🔲 Phase 3: Speech-to-Text Integration (Planned)
 - nodejs-whisper offline transcription
@@ -144,10 +176,39 @@ tests/             # Test files
 
 - **Runtime**: Node.js with TypeScript
 - **CLI Framework**: Commander.js
-- **Audio Capture**: TBD (node-record-lpcm16 or @recordrtc/node)
+- **Audio Capture**: @picovoice/pvrecorder-node (cross-platform, actively maintained)
 - **Speech Services**: nodejs-whisper (offline), OpenAI Whisper API (fallback)
-- **Testing**: Vitest
+- **Testing**: Vitest with 90% coverage target
 - **Build**: tsx for development, tsc for production
+
+## Phase 2 Features
+
+### Audio Capture
+- **Library**: @picovoice/pvrecorder-node for real-time microphone access
+- **Buffering**: 3-second chunks with 1-second overlap for seamless processing
+- **Sample Rate**: 16kHz (optimal for speech recognition)
+
+### Software Gain Control
+- **Range**: 0.1x to 10.0x multiplier
+- **Purpose**: Amplify quiet microphones without changing system volume
+- **Clamping**: Prevents clipping by limiting to Int16 range
+- **Persistence**: Save preferred gain with `--save-gain`
+
+### Voice Activity Detection (VAD)
+- **Method**: Energy-based detection
+- **Threshold**: Configurable (default: 0.01)
+- **Response**: Immediate detection (minSpeechFrames: 1)
+
+### Device Management
+- **Selection**: By name or index
+- **Discovery**: List all available devices
+- **Persistence**: Save preferred device to config
+
+### Audio Diagnostics
+- **Level Meters**: Visual bar graphs showing RMS and peak levels
+- **Descriptions**: Qualitative feedback (Silent, Quiet, Low, Medium, Good, Loud)
+- **VAD Status**: Real-time speech/silence indication
+- **Warnings**: Automatic detection of common issues (low levels, wrong device)
 
 ## License
 

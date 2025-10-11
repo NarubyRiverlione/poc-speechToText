@@ -20,6 +20,8 @@ export interface AudioConfig {
   chunkDuration?: number
   /** Overlap duration between chunks in seconds (default: 1) */
   overlapDuration?: number
+  /** Audio gain multiplier (default: 1.0, range: 0.1-10.0) */
+  gain?: number
 }
 
 /**

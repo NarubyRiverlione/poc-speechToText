@@ -1,3 +1,7 @@
+// This file exceeds the 200-line limit but should not be refactored.
+// The AudioRecorder class is a cohesive domain object with tightly coupled private methods
+// that depend on internal state (buffer, recorder, config). Extracting these methods would
+// break encapsulation and reduce code clarity without providing reusability benefits.
 import { EventEmitter } from 'events'
 import { PvRecorder } from '@picovoice/pvrecorder-node'
 import type { AudioConfig, AudioChunk, AudioDevice, AudioRecorderEvents } from './types'
@@ -11,6 +15,7 @@ const DEFAULT_CONFIG: Required<AudioConfig> = {
   deviceIndex: -1, // -1 = default device
   chunkDuration: 3, // 3 seconds per chunk
   overlapDuration: 1, // 1 second overlap
+  gain: 1.0, // 1.0 = no amplification
 }
 
 /**
@@ -95,6 +100,26 @@ export class AudioRecorder extends EventEmitter {
   }
 
   /**
+   * Apply gain to audio frame
+   */
+  private applyGain(frame: Int16Array): Int16Array {
+    if (this.config.gain === 1.0) {
+      return frame // No gain adjustment needed
+    }
+
+    const amplified = new Int16Array(frame.length)
+    for (let i = 0; i < frame.length; i++) {
+      const sample = frame[i]
+      if (sample !== undefined) {
+        // Amplify and clamp to Int16 range (-32768 to 32767)
+        const amplifiedSample = sample * this.config.gain
+        amplified[i] = Math.max(-32768, Math.min(32767, Math.round(amplifiedSample)))
+      }
+    }
+    return amplified
+  }
+
+  /**
    * Read frames from the microphone and buffer them
    */
   private async readFrames(): Promise<void> {
@@ -105,7 +130,9 @@ export class AudioRecorder extends EventEmitter {
     try {
       // Read a frame of audio
       const frame = await this.recorder.read()
-      this.buffer.push(frame)
+      // Apply gain if configured
+      const amplifiedFrame = this.applyGain(frame)
+      this.buffer.push(amplifiedFrame)
 
       // Calculate buffer duration in seconds
       const samplesInBuffer = this.buffer.reduce((sum, f) => sum + f.length, 0)

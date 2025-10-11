@@ -12,6 +12,8 @@ export interface AppConfig {
     chunkDuration: number
     /** Overlap duration in seconds */
     overlapDuration: number
+    /** Audio gain multiplier (1.0 = no change, 2.0 = double volume) */
+    gain: number
   }
   /** Transcription configuration */
   transcription: {
@@ -40,6 +42,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     sampleRate: 16000,
     chunkDuration: 3,
     overlapDuration: 1,
+    gain: 1.0, // 1.0 = no change
   },
   transcription: {
     language: 'en',

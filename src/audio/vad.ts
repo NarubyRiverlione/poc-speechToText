@@ -14,7 +14,7 @@ export interface VADConfig {
 
 const DEFAULT_VAD_CONFIG: Required<VADConfig> = {
   energyThreshold: 0.01, // Adjust based on testing
-  minSpeechFrames: 3, // ~3 frames to confirm speech
+  minSpeechFrames: 1, // Detect speech immediately
   sampleRate: 16000,
 }
 
