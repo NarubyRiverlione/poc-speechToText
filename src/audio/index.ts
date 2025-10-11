@@ -1,4 +1,6 @@
 export { AudioRecorder } from './recorder'
 export { VoiceActivityDetector } from './vad'
+export { findDeviceByName, getDeviceDescription } from './device-matcher'
+export { calculateRMS, calculatePeak, createMeterBar, formatLevel, getLevelDescription } from './levels'
 export type { AudioConfig, AudioChunk, AudioDevice, AudioRecorderEvents } from './types'
 export type { VADConfig } from './vad'
