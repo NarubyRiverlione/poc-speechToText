@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/renaat/.claude/**)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm start:*)",
+      "Bash(pnpm lint:*)",
+      "Bash(pnpm typecheck:*)",
+      "Bash(pnpm test:*)",
+      "Bash(tree:*)",
+      "WebFetch(domain:typescript-eslint.io)",
+      "WebFetch(domain:eslint.org)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
