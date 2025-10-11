@@ -203,19 +203,47 @@ export function createStartCommand(): Command {
           console.log('\n')
           console.log('✓ Recording stopped')
           console.log(`⏳ Waiting for ${pendingTranscriptions.length} transcription(s) to complete...`)
+          console.log('   (Large models can take 30-60 seconds to process)')
           console.log('')
 
-          // Wait for all pending transcriptions before exiting
-          void Promise.all(pendingTranscriptions).then(() => {
+          // Show periodic progress
+          const progressInterval = setInterval(() => {
+            const remaining = pendingTranscriptions.length - transcriptionCount
+            if (remaining > 0) {
+              process.stdout.write(`   Processing... (${transcriptionCount}/${chunkCount} complete)\r`)
+            }
+          }, 1000)
+
+          // Wait for all pending transcriptions before exiting (with timeout)
+          const timeoutPromise = new Promise<void>(resolve => {
+            setTimeout(() => {
+              console.log('\n⚠️  Timeout waiting for transcriptions')
+              console.log('   Some transcriptions may have failed or are taking too long')
+              resolve()
+            }, 120000) // 2 minute timeout
+          })
+
+          void Promise.race([Promise.all(pendingTranscriptions), timeoutPromise]).then(() => {
+            clearInterval(progressInterval)
+            console.log('\n')
             console.log('Summary:')
             console.log(`  Duration: ${totalTime}s`)
             console.log(`  Audio chunks: ${chunkCount}`)
             console.log(`  Transcriptions: ${transcriptionCount}`)
+
+            if (transcriptionCount < chunkCount) {
+              console.log('')
+              console.log('⚠️  Warning: Some chunks failed to transcribe')
+              console.log('   Possible issues:')
+              console.log('   - Model file corrupted (check with: pnpm start setup)')
+              console.log('   - Model too large/slow for this system')
+              console.log('   - Try: pnpm start install-model -m base')
+            }
             console.log('')
 
             // Bell notification
             process.stdout.write('\x07')
-            process.exit(0)
+            process.exit(transcriptionCount === chunkCount ? 0 : 1)
           })
         })
 

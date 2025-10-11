@@ -19,7 +19,9 @@
       "Bash(git commit -m \"$(cat <<''EOF''\nPhase 2: Implement microphone audio capture and buffering\n\nThis commit completes Phase 2 of the speech-to-text POC, adding comprehensive\naudio capture capabilities with chunked processing for later transcription.\n\nKey features:\n- Audio recording using @picovoice/pvrecorder-node (actively maintained, cross-platform)\n- Real-time buffering with configurable 3-second chunks and 1-second overlap\n- Voice Activity Detection (VAD) using energy-based approach\n- Microphone device selection and configuration\n- Event-driven architecture for chunk emission\n- Comprehensive test coverage (17 tests passing)\n- Full TypeScript strict mode compliance\n\nTechnical details:\n- In-memory buffering (no disk I/O for privacy)\n- Asynchronous frame reading with proper error handling\n- Type-safe event emitters\n- Configurable sample rates, chunk durations, and overlap\n\nArchitecture additions:\n- Added detailed architecture diagram to ProdReq.md\n- Clarified chunked processing approach (not true streaming)\n- Documented memory-efficient buffer strategy\n\nAll tests passing, linting clean, type-safe.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
       "Bash(pnpm build)",
       "Bash(git commit:*)",
-      "Bash(pnpm lint:fix:*)"
+      "Bash(pnpm lint:fix:*)",
+      "Bash(pnpm list:*)",
+      "Bash(cat:*)"
     ],
     "deny": [],
     "ask": []
